@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Khair Baladna Inventory</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #070b14; color: #f8fafc; padding: 2rem; }
+    .card { background: #111827; border: 1px solid #334155; border-radius: 12px; padding: 1.25rem; margin-bottom: 1rem; }
+    .alert { color: #fb7185; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <h1>Khair Baladna — Inventory &amp; Critical Shortages</h1>
+  <div id="shortages" class="card">Loading shortages...</div>
+  <div id="items" class="card">Loading inventory...</div>
+  <script>
+    Promise.all([fetch("/api/items").then(r => r.json()), fetch("/api/shortages").then(r => r.json())])
+      .then(([inv, sh]) => {
+        document.getElementById("shortages").innerHTML =
+          "<h3>Critical Shortages</h3>" +
+          (sh.shortages.map(i => `<p class="alert">${i.sku} - ${i.name}: ${i.quantity} (min ${i.min_threshold})</p>`).join("") || "None");
+        document.getElementById("items").innerHTML =
+          "<h3>All Stock Items</h3>" +
+          inv.items.map(i => `<p>${i.sku} - ${i.name}: ${i.quantity}</p>`).join("");
+      });
+  </script>
+</body>
+</html>
